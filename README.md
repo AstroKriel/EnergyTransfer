@@ -1,1 +1,1 @@
-# Thor (Julia library)
+# Julia library for computing plasma statistics
