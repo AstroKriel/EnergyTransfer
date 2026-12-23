@@ -1,7 +1,0 @@
-[project]
-name = "sleipnir"
-version = "0.1.0"
-description = "sleipnir: measuring energy transfer between scales"
-readme = "README.md"
-requires-python = ">=3.11"
-dependencies = []
