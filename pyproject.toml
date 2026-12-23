@@ -17,6 +17,8 @@ dependencies = [
 ## editable while sleipnir is young; pin to a git commit once it settles
 [tool.uv.sources]
 jormi = { path = "../jormi", editable = true }
+## not on PyPI, so installed from git; pinned to the commit that jormi uses
+huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "03b5b1a4bbee4771d985cd5d5de55309b5e18615" }
 
 ##
 ## === BUILD SYSTEM
@@ -38,6 +40,8 @@ sources = ["src"]
 [dependency-groups]
 dev = [
     "basedpyright>=1.0",
+    "huginn",
+    "matplotlib>=3.11",
     "pytest>=9.0.2",
 ]
 
@@ -54,9 +58,22 @@ testpaths = ["utests"]  # vtests are run manually
 ##
 
 [tool.basedpyright]
-include = ["src"]  # add utests and vtests when their first file arrives
+include = ["src", "utests", "vtests"]
 extraPaths = ["src"]
 
 ## --- rules to enforce
 reportMissingImports = true  # error on unresolvable imports
 reportMissingTypeStubs = false  # third-party packages rarely ship stubs
+
+## --- rules to suppress
+reportExplicitAny = "none"  # numpy code uses Any extensively; unavoidable
+reportAny = "none"  # noisy cascade of the above
+reportUninitializedInstanceVariable = "none"  # false positive for unittest classes (pyright misses variables set in setUp())
+reportUnannotatedClassAttribute = "none"  # unittest attributes are set in setUp(), not declared on the class
+reportUnknownMemberType = "none"  # cascade from untyped kwargs in matplotlib; not actionable
+reportUnknownVariableType = "none"  # cascade from numpy reductions returning Any; not actionable
+reportUnknownArgumentType = "none"  # cascade of the above
+reportUnusedCallResult = "none"  # tests build inputs only to see them raise
+reportImplicitOverride = "none"  # too verbose to require @override on every overriding method
+reportImplicitStringConcatenation = "none"  # valid style for long error messages
+reportPrivateUsage = "none"  # tests legitimately access private members

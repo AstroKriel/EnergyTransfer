@@ -1188,6 +1188,8 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "basedpyright" },
+    { name = "huginn" },
+    { name = "matplotlib" },
     { name = "pytest" },
 ]
 
@@ -1200,6 +1202,8 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "basedpyright", specifier = ">=1.0" },
+    { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=03b5b1a4bbee4771d985cd5d5de55309b5e18615" },
+    { name = "matplotlib", specifier = ">=3.11" },
     { name = "pytest", specifier = ">=9.0.2" },
 ]
 
