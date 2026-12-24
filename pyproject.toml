@@ -15,6 +15,11 @@ dependencies = [
     "scipy>=1.15.2",
 ]
 
+[project.optional-dependencies]
+mpi = [
+    "mpi4py>=4.1",
+]
+
 ## editable while sleipnir is young; pin to a git commit once it settles
 [tool.uv.sources]
 jormi = { path = "../jormi", editable = true }
@@ -44,6 +49,10 @@ dev = [
     "huginn",
     "matplotlib>=3.11",
     "pytest>=9.0.2",
+]
+mpi-tests = [
+    "mpi4py>=4.1",
+    "mpich>=5.0",
 ]
 
 ##
