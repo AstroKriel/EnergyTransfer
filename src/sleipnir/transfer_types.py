@@ -106,4 +106,25 @@ class ShellTransfers:
         )
 
 
+##
+## === CONSTRUCTION
+##
+
+
+def create_transfers_by_term(
+    rates_by_term: dict[TransferTerm, NDArray[Any]],
+    *,
+    shells: shell_types.Shells,
+) -> dict[TransferTerm, ShellTransfers]:
+    """Attach the term and the shells to each array of rates."""
+    return {
+        _term: ShellTransfers(
+            term=_term,
+            shells=shells,
+            rates=_rates,
+        )
+        for _term, _rates in rates_by_term.items()
+    }
+
+
 ## } MODULE

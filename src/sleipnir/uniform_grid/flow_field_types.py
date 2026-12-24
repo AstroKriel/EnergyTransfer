@@ -17,6 +17,38 @@ from sleipnir import transfer_types
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
 
 ##
+## === TERMS THAT THE FIELDS ALLOW
+##
+
+
+def get_available_terms(
+    *,
+    has_magnetic_field: bool,
+    has_pressure: bool,
+    has_acceleration: bool,
+) -> list[transfer_types.TransferTerm]:
+    """Return every term that can be computed from a density, a velocity, and the fields that are present."""
+    terms = [
+        transfer_types.TransferTerm.KINETIC_TO_KINETIC,
+        transfer_types.TransferTerm.VISCOUS_DISSIPATION,
+    ]
+    if has_magnetic_field:
+        terms += [
+            transfer_types.TransferTerm.MAGNETIC_TO_MAGNETIC,
+            transfer_types.TransferTerm.MAGNETIC_TO_KINETIC_BY_TENSION,
+            transfer_types.TransferTerm.KINETIC_TO_MAGNETIC_BY_TENSION,
+            transfer_types.TransferTerm.MAGNETIC_TO_KINETIC_BY_PRESSURE,
+            transfer_types.TransferTerm.KINETIC_TO_MAGNETIC_BY_PRESSURE,
+            transfer_types.TransferTerm.RESISTIVE_DISSIPATION,
+        ]
+    if has_pressure:
+        terms.append(transfer_types.TransferTerm.INTERNAL_TO_KINETIC)
+    if has_acceleration:
+        terms.append(transfer_types.TransferTerm.FORCING_TO_KINETIC)
+    return terms
+
+
+##
 ## === DATA TYPES
 ##
 
@@ -138,24 +170,11 @@ class FlowFields_3D:
         self,
     ) -> list[transfer_types.TransferTerm]:
         """Return every term that can be computed from the fields that are present."""
-        terms = [
-            transfer_types.TransferTerm.KINETIC_TO_KINETIC,
-            transfer_types.TransferTerm.VISCOUS_DISSIPATION,
-        ]
-        if self.magnetic_vfield_3d is not None:
-            terms += [
-                transfer_types.TransferTerm.MAGNETIC_TO_MAGNETIC,
-                transfer_types.TransferTerm.MAGNETIC_TO_KINETIC_BY_TENSION,
-                transfer_types.TransferTerm.KINETIC_TO_MAGNETIC_BY_TENSION,
-                transfer_types.TransferTerm.MAGNETIC_TO_KINETIC_BY_PRESSURE,
-                transfer_types.TransferTerm.KINETIC_TO_MAGNETIC_BY_PRESSURE,
-                transfer_types.TransferTerm.RESISTIVE_DISSIPATION,
-            ]
-        if self.pressure_sfield_3d is not None:
-            terms.append(transfer_types.TransferTerm.INTERNAL_TO_KINETIC)
-        if self.acceleration_vfield_3d is not None:
-            terms.append(transfer_types.TransferTerm.FORCING_TO_KINETIC)
-        return terms
+        return get_available_terms(
+            has_magnetic_field=self.magnetic_vfield_3d is not None,
+            has_pressure=self.pressure_sfield_3d is not None,
+            has_acceleration=self.acceleration_vfield_3d is not None,
+        )
 
 
 ## } MODULE

@@ -15,6 +15,7 @@ from numpy.typing import NDArray
 
 ## local
 from sleipnir import shell_types
+from sleipnir.uniform_grid import _mode_grid
 
 ##
 ## === CONSTANTS
@@ -33,7 +34,7 @@ class SpectralGrid:
     Fourier transforms of real arrays on a cubic grid, and the split of their modes into shells.
 
     Transforms are normalised by the number of cells, so summing `|f_hat|^2` over every mode gives the volume
-    average of `f^2`. Only half of the modes are stored; `_mode_weights` counts the other half.
+    average of `f^2`. Only half of the modes are stored; the mode weights count the other half.
     """
 
     num_cells: int
@@ -41,40 +42,31 @@ class SpectralGrid:
     shells: shell_types.Shells
 
     @cached_property
-    def mode_number_grids(
+    def mode_grid(
         self,
-    ) -> tuple[NDArray[Any], NDArray[Any], NDArray[Any]]:
-        full_mode_numbers = numpy.fft.fftfreq(self.num_cells) * self.num_cells
-        half_mode_numbers = numpy.fft.rfftfreq(self.num_cells) * self.num_cells
-        return (
-            full_mode_numbers[:, None, None],
-            full_mode_numbers[None, :, None],
-            half_mode_numbers[None, None, :],
+    ) -> _mode_grid.ModeGrid:
+        full_mode_numbers = _mode_grid.compute_full_mode_numbers(self.num_cells)
+        return _mode_grid.ModeGrid(
+            num_cells=self.num_cells,
+            domain_length=self.domain_length,
+            mode_numbers_3d=(
+                full_mode_numbers,
+                full_mode_numbers,
+                _mode_grid.compute_half_mode_numbers(self.num_cells),
+            ),
         )
-
-    @cached_property
-    def _mode_number_squared(
-        self,
-    ) -> NDArray[Any]:
-        k_0, k_1, k_2 = self.mode_number_grids
-        return k_0**2 + k_1**2 + k_2**2
 
     @cached_property
     def _shell_indices(
         self,
     ) -> NDArray[numpy.int64]:
-        return self.shells.get_shell_indices(numpy.sqrt(self._mode_number_squared))
+        return self.shells.get_shell_indices(numpy.sqrt(self.mode_grid.mode_number_squared))
 
     @cached_property
     def _mode_weights(
         self,
     ) -> NDArray[Any]:
-        mode_weights = numpy.full(self.num_cells // 2 + 1, 2.0)
-        ## the k_2 = 0 plane holds its own conjugates, and so does the Nyquist plane, which only an even grid has
-        mode_weights[0] = 1.0
-        if self.num_cells % 2 == 0:
-            mode_weights[-1] = 1.0
-        return mode_weights
+        return _mode_grid.compute_half_mode_weights(self.num_cells)
 
     def transform_to_spectral(
         self,
@@ -106,30 +98,6 @@ class SpectralGrid:
     ) -> NDArray[Any]:
         """Zero every mode outside the shell; the result is still spectral."""
         return numpy.where(self._shell_indices == shell_index, spectral_farray, 0.0)
-
-    def compute_spectral_laplacian(
-        self,
-        spectral_farray: NDArray[Any],
-    ) -> NDArray[Any]:
-        """Compute `nabla^2 f = -k^2 f_hat`."""
-        k_scale = 2.0 * numpy.pi / self.domain_length
-        return -(k_scale**2) * self._mode_number_squared * spectral_farray
-
-    def compute_spectral_grad_of_divergence(
-        self,
-        spectral_varray: NDArray[Any],
-    ) -> NDArray[Any]:
-        """Compute `d_i d_j f_j = -k_i k_j f_hat_j`."""
-        k_scale = 2.0 * numpy.pi / self.domain_length
-        k_dot_f = numpy.zeros_like(spectral_varray[0])
-        first_derivative_grids: list[NDArray[Any]] = []
-        for comp_index, mode_number_grid in enumerate(self.mode_number_grids):
-            ## the sign of a Nyquist mode number is ambiguous, so its first derivative is set to zero
-            is_nyquist = 2.0 * numpy.abs(mode_number_grid) == self.num_cells
-            first_derivative_grid = k_scale * numpy.where(is_nyquist, 0.0, mode_number_grid)
-            first_derivative_grids.append(first_derivative_grid)
-            k_dot_f += first_derivative_grid * spectral_varray[comp_index]
-        return -numpy.stack([_grid * k_dot_f for _grid in first_derivative_grids])
 
     def compute_shell_averages_of_product(
         self,
