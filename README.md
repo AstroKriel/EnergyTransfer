@@ -39,6 +39,50 @@ print(kinetic_transfers.compute_cross_scale_fluxes())
 
 Only the density and the velocity are required. Pass `terms=[...]` to compute some of the terms. With 18 shells, all ten terms of a `128^3` snapshot take about a minute on one core.
 
+## Running on more cores
+
+Every way of running the calculation gives the same rates, to rounding error.
+
+| Where | How | Notes |
+|---|---|---|
+| one core | `compute_shell_transfers(...)` | the default, `backend="numpy-serial"`; the reference that the others are checked against |
+| one machine | `compute_shell_transfers(..., backend="scipy-threads")` | uses every core that the job may use; set `num_threads` to limit it |
+| many processes | `compute_mpi_transfers.compute_shell_transfers(...)` | each process holds one slab of the grid, so the grid can be larger than the memory of one machine |
+
+With MPI, each process loads its own planes along the first axis, so its input is arrays rather than `jormi` fields. This makes up a flow to show the shape of the input:
+
+```python
+import numpy
+from mpi4py import MPI
+
+from sleipnir import shell_types
+from sleipnir.uniform_grid import compute_mpi_transfers, flow_slab_types
+
+num_cells = 64
+own_planes = compute_mpi_transfers.get_own_planes(num_cells, mpi_communicator=MPI.COMM_WORLD)
+num_planes = own_planes.stop - own_planes.start
+random_generator = numpy.random.default_rng(MPI.COMM_WORLD.Get_rank())
+
+flow_slab_3d = flow_slab_types.FlowSlab_3D(
+    num_cells=num_cells,
+    domain_length=1.0,
+    density_sarray_3d=random_generator.uniform(0.5, 2.0, size=(num_planes, num_cells, num_cells)),
+    velocity_varray_3d=random_generator.normal(size=(3, num_planes, num_cells, num_cells)),
+)
+transfers = compute_mpi_transfers.compute_shell_transfers(
+    flow_slab_3d,
+    mpi_communicator=MPI.COMM_WORLD,
+    shells=shell_types.create_log_shells(num_cells),
+)
+```
+
+Every process returns all of the rates. Pass `use_single_precision=True` to store and transform the fields in single precision, and `num_threads` to give each process more than one thread. Launch the script through `mpi4py`, so that an error in one process stops the others:
+
+```bash
+uv sync --extra mpi
+mpiexec -n 4 uv run --no-sync python -m mpi4py <script>.py
+```
+
 ## What is computed
 
 The kinetic energy density is `|w|^2 / 2`, with `w = sqrt(rho) v`, so it stays quadratic when the density varies. The magnetic energy density is `|b|^2 / 2`. Below, `c = b / sqrt(rho)`, `^K` and `^Q` mark a field filtered to one shell, and `< >` is the volume average.
@@ -78,6 +122,8 @@ First derivatives are second-order centred differences by default, as in the aut
 uv run pytest
 uv run vtests/run_all.py
 ```
+
+The MPI tests are skipped unless `mpi4py` and `mpiexec` are installed. `uv sync --group mpi-tests` installs both on a machine without its own MPI.
 
 The validation test checks that the terms add up to the growth rate of the energy in each shell, evaluated directly from the MHD equations.
 
