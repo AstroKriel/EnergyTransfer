@@ -47,34 +47,40 @@ Every way of running the calculation gives the same rates, to rounding error.
 |---|---|---|
 | one core | `compute_shell_transfers(...)` | the default, `backend="numpy-serial"`; the reference that the others are checked against |
 | one machine | `compute_shell_transfers(..., backend="scipy-threads")` | uses every core that the job may use; set `num_threads` to limit it |
-| many processes | `compute_mpi_transfers.compute_shell_transfers(...)` | each process holds one slab of the grid, so the grid can be larger than the memory of one machine |
+| many processes | `compute_mpi_transfers.compute_shell_transfers(...)` | each process holds one subdomain of the grid, so the grid can be larger than the memory of one machine |
 
-With MPI, each process loads its own planes along the first axis, so its input is arrays rather than `jormi` fields. This makes up a flow to show the shape of the input:
+With MPI, the grid is split along its first axis (a slab decomposition). Each process loads only its own planes, as `jormi` fields on a `Subdomain_3D`. This reads them from a Quokka snapshot, with [`ww-quokka-sims`](https://github.com/AstroKriel/WWQuokkaSims):
 
 ```python
-import numpy
 from mpi4py import MPI
 
 from sleipnir import shell_types
-from sleipnir.uniform_grid import compute_mpi_transfers, flow_slab_types
+from sleipnir.uniform_grid import compute_mpi_transfers, flow_field_types
+from ww_quokka_sims.sim_io.snapshots import load_snapshot
 
-num_cells = 64
-own_planes = compute_mpi_transfers.get_own_planes(num_cells, mpi_communicator=MPI.COMM_WORLD)
-num_planes = own_planes.stop - own_planes.start
-random_generator = numpy.random.default_rng(MPI.COMM_WORLD.Get_rank())
+with load_snapshot.QuokkaSnapshot(snapshot_dir="<path/to/plt>") as snapshot:
+    own_subdomain = compute_mpi_transfers.create_own_subdomain(
+        snapshot.load_3d_uniform_grid_domain(),
+        mpi_communicator=MPI.COMM_WORLD,
+    )
+    loaded_fields = snapshot.load_subdomain_fields(
+        subdomain_3d=own_subdomain,
+        gamma=5.0 / 3.0,
+    )
 
-flow_slab_3d = flow_slab_types.FlowSlab_3D(
-    num_cells=num_cells,
-    domain_length=1.0,
-    density_sarray_3d=random_generator.uniform(0.5, 2.0, size=(num_planes, num_cells, num_cells)),
-    velocity_varray_3d=random_generator.normal(size=(3, num_planes, num_cells, num_cells)),
-)
 transfers = compute_mpi_transfers.compute_shell_transfers(
-    flow_slab_3d,
+    flow_field_types.FlowFields_3D(
+        density_sfield_3d=loaded_fields.density_sfield_3d,
+        velocity_vfield_3d=loaded_fields.velocity_vfield_3d,
+        magnetic_vfield_3d=loaded_fields.magnetic_vfield_3d,
+        pressure_sfield_3d=loaded_fields.pressure_sfield_3d,
+    ),
     mpi_communicator=MPI.COMM_WORLD,
-    shells=shell_types.create_log_shells(num_cells),
+    shells=shell_types.create_log_shells(own_subdomain.full_domain.resolution[0]),
 )
 ```
+
+For other codes, build the fields on `own_subdomain` from the planes in `own_subdomain.cell_range`.
 
 Every process returns all of the rates. Pass `use_single_precision=True` to store and transform the fields in single precision, and `num_threads` to give each process more than one thread. Launch the script through `mpi4py`, so that an error in one process stops the others:
 

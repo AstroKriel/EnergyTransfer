@@ -12,11 +12,11 @@ import numpy
 from numpy.typing import NDArray
 
 ##
-## === SLAB BOUNDS
+## === SUBDOMAIN BOUNDS
 ##
 
 
-def get_slab_slice(
+def get_subdomain_slice(
     num_cells: int,
     *,
     num_ranks: int,
@@ -34,8 +34,8 @@ def get_slab_slice(
 ##
 
 
-class SlabCommunicator(Protocol):
-    """How the processes that each hold one slab of the grid exchange data."""
+class SubdomainCommunicator(Protocol):
+    """How the processes that each hold one subdomain of the grid exchange data."""
 
     num_ranks: int
     rank_index: int
@@ -46,7 +46,7 @@ class SlabCommunicator(Protocol):
         *,
         num_ghosts: int,
     ) -> tuple[NDArray[Any], NDArray[Any]]:
-        """Return the planes just below and just above this slab along the second axis; the grid is periodic."""
+        """Return the planes just below and just above this subdomain along the second axis; the grid is periodic."""
         ...
 
     def exchange_blocks(

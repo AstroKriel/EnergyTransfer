@@ -13,7 +13,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from sleipnir.uniform_grid import _slab_communicators
+from sleipnir.uniform_grid import _subdomain_communicators
 
 ##
 ## === DATA TYPES
@@ -22,16 +22,16 @@ from sleipnir.uniform_grid import _slab_communicators
 
 @dataclass(frozen=True)
 class Tile:
-    """Some planes and rows of a slab, and the whole of the third axis."""
+    """Some planes and rows of a subdomain, and the whole of the third axis."""
 
     planes: slice
     rows: slice
 
 
 @dataclass(frozen=True)
-class GhostedSlab:
+class GhostedSubdomain:
     """
-    One slab of a real field, with the neighbouring planes that derivatives reach into.
+    One subdomain of a real field, with the neighbouring planes that derivatives reach into.
 
     Fields
     ---
@@ -39,7 +39,7 @@ class GhostedSlab:
         Shape is `(num_comps, num_planes, num_cells, num_cells)`; a scalar has one component.
 
     - `lower_ghosts`, `upper_ghosts`:
-        The planes just below and just above the slab. Each holds as many as the widest derivative needs.
+        The planes just below and just above the subdomain. Each holds as many as the widest derivative needs.
     """
 
     farray_3d: NDArray[Any]
@@ -80,15 +80,15 @@ class GhostedSlab:
         return tile_farray_3d.astype(numpy.float64, copy=False)
 
     @classmethod
-    def from_slab(
+    def from_subdomain(
         cls,
         farray_3d: NDArray[Any],
         *,
-        slab_communicator: _slab_communicators.SlabCommunicator,
+        subdomain_communicator: _subdomain_communicators.SubdomainCommunicator,
         num_ghosts: int,
-    ) -> "GhostedSlab":
-        """Fetch the ghost planes from the neighbouring slabs."""
-        lower_ghosts, upper_ghosts = slab_communicator.exchange_ghost_planes(
+    ) -> "GhostedSubdomain":
+        """Fetch the ghost planes from the neighbouring subdomains."""
+        lower_ghosts, upper_ghosts = subdomain_communicator.exchange_ghost_planes(
             farray_3d,
             num_ghosts=num_ghosts,
         )
@@ -110,7 +110,7 @@ def create_tiles(
     num_rows: int,
     max_tile_width: int,
 ) -> list[Tile]:
-    """Split a slab into tiles of at most `max_tile_width` planes and rows."""
+    """Split a subdomain into tiles of at most `max_tile_width` planes and rows."""
     return [
         Tile(
             planes=slice(_plane, min(_plane + max_tile_width, num_planes)),

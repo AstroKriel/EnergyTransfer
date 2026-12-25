@@ -56,7 +56,7 @@ def get_available_terms(
 @dataclass(frozen=True)
 class FlowFields_3D:
     """
-    The fields of one snapshot, on a cubic and periodic 3D uniform grid.
+    The fields of one snapshot, on a cubic and periodic 3D uniform grid, or on a `Subdomain_3D` of one.
 
     Fields
     ---
@@ -146,18 +146,18 @@ class FlowFields_3D:
         self,
     ) -> None:
         domain_models.ensure_3d_periodic_uniform_grid_domain(
-            self.domain,
+            self.full_domain,
             param_name="<density_sfield_3d.domain>",
         )
-        has_equal_resolution = len(set(self.domain.resolution)) == 1
+        has_equal_resolution = len(set(self.full_domain.resolution)) == 1
         has_equal_lengths = numpy.allclose(
-            self.domain.domain_lengths,
-            self.domain.domain_lengths[0],
+            self.full_domain.domain_lengths,
+            self.full_domain.domain_lengths[0],
         )
         if not (has_equal_resolution and has_equal_lengths):
             raise ValueError(
                 "`<density_sfield_3d.domain>` must be cubic;"
-                f" got resolution={self.domain.resolution} and domain_lengths={self.domain.domain_lengths}.",
+                f" got resolution={self.full_domain.resolution} and domain_lengths={self.full_domain.domain_lengths}.",
             )
 
     @property
@@ -165,6 +165,15 @@ class FlowFields_3D:
         self,
     ) -> domain_models.UniformGridDomain_3D:
         return self.density_sfield_3d.domain
+
+    @property
+    def full_domain(
+        self,
+    ) -> domain_models.UniformGridDomain_3D:
+        """The whole grid, which is `domain` itself unless that is a subdomain."""
+        if isinstance(self.domain, domain_models.Subdomain_3D):
+            return self.domain.full_domain
+        return self.domain
 
     def get_available_terms(
         self,

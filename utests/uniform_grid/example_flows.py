@@ -94,4 +94,38 @@ def create_random_flow_fields(
     )
 
 
+def cut_flow_fields(
+    flow_fields_3d: flow_field_types.FlowFields_3D,
+    *,
+    subdomain_3d: domain_models.Subdomain_3D,
+) -> flow_field_types.FlowFields_3D:
+    """Keep only the cells of `subdomain_3d`; every field must be present."""
+    assert flow_fields_3d.magnetic_vfield_3d is not None
+    assert flow_fields_3d.pressure_sfield_3d is not None
+    assert flow_fields_3d.acceleration_vfield_3d is not None
+    cell_range = subdomain_3d.cell_range
+    return flow_field_types.FlowFields_3D(
+        density_sfield_3d=create_sfield(
+            sarray_3d=flow_fields_3d.density_sfield_3d.fdata.farray[cell_range],
+            domain=subdomain_3d,
+        ),
+        velocity_vfield_3d=create_vfield(
+            varray_3d=flow_fields_3d.velocity_vfield_3d.fdata.farray[:, *cell_range],
+            domain=subdomain_3d,
+        ),
+        magnetic_vfield_3d=create_vfield(
+            varray_3d=flow_fields_3d.magnetic_vfield_3d.fdata.farray[:, *cell_range],
+            domain=subdomain_3d,
+        ),
+        pressure_sfield_3d=create_sfield(
+            sarray_3d=flow_fields_3d.pressure_sfield_3d.fdata.farray[cell_range],
+            domain=subdomain_3d,
+        ),
+        acceleration_vfield_3d=create_vfield(
+            varray_3d=flow_fields_3d.acceleration_vfield_3d.fdata.farray[:, *cell_range],
+            domain=subdomain_3d,
+        ),
+    )
+
+
 ## } MODULE

@@ -13,47 +13,27 @@ import numpy
 ## local
 from sleipnir import shell_types, transfer_types
 from sleipnir.uniform_grid import (
-    _slab_communicators,
+    _subdomain_communicators,
     _thread_team,
     _validate_terms,
     flow_field_types,
-    flow_slab_types,
 )
-from sleipnir.uniform_grid._backends import backend_types, numpy_serial, scipy_slabs
-
-## personal (local)
-from jormi.ww_fields.uniform_grid.fields_3d import field_models
+from sleipnir.uniform_grid._backends import backend_types, numpy_serial, scipy_subdomains
 
 ##
-## === INTERNAL HELPERS
+## === VALIDATION
 ##
 
 
-def _create_whole_slab(
+def _ensure_whole_grid(
+    *,
     flow_fields_3d: flow_field_types.FlowFields_3D,
-) -> flow_slab_types.FlowSlab_3D:
-    """View the whole grid as one slab; no field is copied."""
-    if flow_fields_3d.magnetic_vfield_3d is None:
-        magnetic_varray_3d = None
-    else:
-        magnetic_varray_3d = field_models.extract_3d_varray(flow_fields_3d.magnetic_vfield_3d)
-    if flow_fields_3d.pressure_sfield_3d is None:
-        pressure_sarray_3d = None
-    else:
-        pressure_sarray_3d = field_models.extract_3d_sarray(flow_fields_3d.pressure_sfield_3d)
-    if flow_fields_3d.acceleration_vfield_3d is None:
-        acceleration_varray_3d = None
-    else:
-        acceleration_varray_3d = field_models.extract_3d_varray(flow_fields_3d.acceleration_vfield_3d)
-    return flow_slab_types.FlowSlab_3D(
-        num_cells=flow_fields_3d.domain.resolution[0],
-        domain_length=float(flow_fields_3d.domain.domain_lengths[0]),
-        density_sarray_3d=field_models.extract_3d_sarray(flow_fields_3d.density_sfield_3d),
-        velocity_varray_3d=field_models.extract_3d_varray(flow_fields_3d.velocity_vfield_3d),
-        magnetic_varray_3d=magnetic_varray_3d,
-        pressure_sarray_3d=pressure_sarray_3d,
-        acceleration_varray_3d=acceleration_varray_3d,
-    )
+) -> None:
+    if flow_fields_3d.domain.resolution != flow_fields_3d.full_domain.resolution:
+        raise ValueError(
+            "`<flow_fields_3d>` must hold the whole grid; use `compute_mpi_transfers` for fields on a subdomain."
+            f" Got {flow_fields_3d.domain.resolution} of {flow_fields_3d.full_domain.resolution} cells.",
+        )
 
 
 ##
@@ -88,6 +68,7 @@ def compute_shell_transfers(
     - `num_threads`:
         Only for the `scipy-threads` backend; `None` uses every core that this process may use.
     """
+    _ensure_whole_grid(flow_fields_3d=flow_fields_3d)
     resolved_backend = backend_types.resolve_backend(backend)
     resolved_terms = _validate_terms.as_available_terms(
         terms,
@@ -103,9 +84,9 @@ def compute_shell_transfers(
             grad_order=grad_order,
         )
     else:
-        rates_by_term = scipy_slabs.compute_rates(
-            _create_whole_slab(flow_fields_3d),
-            slab_communicator=_slab_communicators.SingleProcess(),
+        rates_by_term = scipy_subdomains.compute_rates(
+            flow_fields_3d,
+            subdomain_communicator=_subdomain_communicators.SingleProcess(),
             num_threads=_thread_team.resolve_num_threads(num_threads),
             shells=shells,
             terms=resolved_terms,

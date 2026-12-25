@@ -16,7 +16,7 @@ import numpy
 from sleipnir import shell_types
 from sleipnir.transfer_types import TransferTerm
 from sleipnir.uniform_grid import compute_transfers
-from sleipnir.uniform_grid._backends import scipy_slabs
+from sleipnir.uniform_grid._backends import scipy_subdomains
 from utests.uniform_grid import example_flows
 
 ##
@@ -82,7 +82,7 @@ class TestScipyThreads_AgainstReference(unittest.TestCase):
     ):
         ## tiles narrower than the ghosts, an uneven last tile, and tiles that touch both edges
         for max_tile_width in (2, 5, 12):
-            with mock.patch.object(scipy_slabs, "_MAX_TILE_WIDTH", max_tile_width):
+            with mock.patch.object(scipy_subdomains, "_MAX_TILE_WIDTH", max_tile_width):
                 self._assert_backends_agree(
                     num_cells=12,
                     shells=shell_types.create_linear_shells(12),
