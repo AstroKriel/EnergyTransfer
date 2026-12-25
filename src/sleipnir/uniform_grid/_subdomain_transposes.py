@@ -14,7 +14,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from sleipnir.uniform_grid import _mode_grid, _slab_communicators, _thread_team
+from sleipnir.uniform_grid import _mode_grid, _subdomain_communicators, _thread_team
 
 ##
 ## === DATA TYPES
@@ -22,35 +22,37 @@ from sleipnir.uniform_grid import _mode_grid, _slab_communicators, _thread_team
 
 
 @dataclass(frozen=True)
-class SlabTransposes:
+class SubdomainTransposes:
     """
-    Moves a spectral array between slabs of planes and slabs of rows, by exchanging blocks between every rank.
+    Moves a spectral array between a split into planes and a split into rows, by exchanging blocks between every
+    rank.
 
-    A transform needs the whole of its axis, so the first axis can only be transformed in slabs of rows.
+    A transform needs the whole of its axis, so the first axis can only be transformed while the array is
+    split into rows.
     """
 
     num_cells: int
-    slab_communicator: _slab_communicators.SlabCommunicator
+    subdomain_communicator: _subdomain_communicators.SubdomainCommunicator
     thread_team: _thread_team.ThreadTeam
 
     @cached_property
-    def _slab_slices(
+    def _subdomain_slices(
         self,
     ) -> list[slice]:
         """The planes that each rank holds of a real array, and the rows that it holds of a spectral one."""
         return [
-            _slab_communicators.get_slab_slice(
+            _subdomain_communicators.get_subdomain_slice(
                 self.num_cells,
-                num_ranks=self.slab_communicator.num_ranks,
+                num_ranks=self.subdomain_communicator.num_ranks,
                 rank_index=_rank_index,
-            ) for _rank_index in range(self.slab_communicator.num_ranks)
+            ) for _rank_index in range(self.subdomain_communicator.num_ranks)
         ]
 
     @property
     def own_slice(
         self,
     ) -> slice:
-        return self._slab_slices[self.slab_communicator.rank_index]
+        return self._subdomain_slices[self.subdomain_communicator.rank_index]
 
     @property
     def num_planes(
@@ -62,11 +64,11 @@ class SlabTransposes:
         self,
         spectral_sarray: NDArray[Any],
     ) -> NDArray[Any]:
-        """Turn slabs of planes, `(num_planes, num_cells, :)`, into slabs of rows, `(num_cells, num_rows, :)`."""
-        if self.slab_communicator.num_ranks == 1:
+        """Turn a split into planes, `(num_planes, num_cells, :)`, into one into rows, `(num_cells, num_rows, :)`."""
+        if self.subdomain_communicator.num_ranks == 1:
             return spectral_sarray
         num_modes = spectral_sarray.shape[2]
-        row_counts = [_slice.stop - _slice.start for _slice in self._slab_slices]
+        row_counts = [_slice.stop - _slice.start for _slice in self._subdomain_slices]
         send_sizes = [self.num_planes * _num_rows * num_modes for _num_rows in row_counts]
         receive_sizes = [_num_planes * self.num_planes * num_modes for _num_planes in row_counts]
         send_offsets = numpy.concatenate([[0], numpy.cumsum(send_sizes)])
@@ -78,9 +80,9 @@ class SlabTransposes:
                 out_array=send_array,
                 offsets=send_offsets,
             ),
-            items=range(self.slab_communicator.num_ranks),
+            items=range(self.subdomain_communicator.num_ranks),
         )
-        receive_array = self.slab_communicator.exchange_blocks(
+        receive_array = self.subdomain_communicator.exchange_blocks(
             send_array,
             send_sizes=send_sizes,
             receive_sizes=receive_sizes,
@@ -96,7 +98,7 @@ class SlabTransposes:
         offsets: NDArray[Any],
     ) -> None:
         """Copy the rows that one rank will hold into its part of the flat array."""
-        block = spectral_sarray[:, self._slab_slices[rank_index]]
+        block = spectral_sarray[:, self._subdomain_slices[rank_index]]
         out_array[offsets[rank_index]:offsets[rank_index + 1]].reshape(block.shape)[...] = block
 
     def move_split_to_planes(
@@ -106,7 +108,7 @@ class SlabTransposes:
         max_mode_number: int,
     ) -> NDArray[Any]:
         """
-        Turn slabs of rows into slabs of planes, `(num_planes, num_cells, :)`.
+        Turn a split into rows into one into planes, `(num_planes, num_cells, :)`.
 
         The input holds only the rows with mode numbers up to `max_mode_number`; the others are filled with zeros.
         """
@@ -116,16 +118,16 @@ class SlabTransposes:
             _slice.start + _mode_grid.get_low_mode_indices(
                 mode_numbers=full_mode_numbers[_slice],
                 max_mode_number=max_mode_number,
-            ) for _slice in self._slab_slices
+            ) for _slice in self._subdomain_slices
         ]
         receive_sizes = [self.num_planes * len(_rows) * num_modes for _rows in rows_by_rank]
         receive_offsets = numpy.concatenate([[0], numpy.cumsum(receive_sizes)])
         ## the planes of each rank are already contiguous
-        receive_array = self.slab_communicator.exchange_blocks(
+        receive_array = self.subdomain_communicator.exchange_blocks(
             spectral_sarray.reshape(-1),
             send_sizes=[
                 (_slice.stop - _slice.start) * spectral_sarray.shape[1] * num_modes
-                for _slice in self._slab_slices
+                for _slice in self._subdomain_slices
             ],
             receive_sizes=receive_sizes,
         )

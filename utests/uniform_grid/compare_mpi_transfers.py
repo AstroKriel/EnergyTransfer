@@ -11,7 +11,7 @@ from mpi4py import MPI
 
 ## local
 from sleipnir import shell_types
-from sleipnir.uniform_grid import compute_mpi_transfers, compute_transfers, flow_slab_types
+from sleipnir.uniform_grid import compute_mpi_transfers, compute_transfers
 from utests.uniform_grid import example_flows
 
 ##
@@ -35,22 +35,14 @@ def ensure_mpi_rates_match(
         shells=shells,
         grad_order=grad_order,
     )
-    own_planes = compute_mpi_transfers.get_own_planes(
-        num_cells,
+    own_subdomain = compute_mpi_transfers.create_own_subdomain(
+        flow_fields_3d.domain,
         mpi_communicator=MPI.COMM_WORLD,
     )
-    assert flow_fields_3d.magnetic_vfield_3d is not None
-    assert flow_fields_3d.pressure_sfield_3d is not None
-    assert flow_fields_3d.acceleration_vfield_3d is not None
     transfers = compute_mpi_transfers.compute_shell_transfers(
-        flow_slab_types.FlowSlab_3D(
-            num_cells=num_cells,
-            domain_length=1.0,
-            density_sarray_3d=flow_fields_3d.density_sfield_3d.fdata.farray[own_planes],
-            velocity_varray_3d=flow_fields_3d.velocity_vfield_3d.fdata.farray[:, own_planes],
-            magnetic_varray_3d=flow_fields_3d.magnetic_vfield_3d.fdata.farray[:, own_planes],
-            pressure_sarray_3d=flow_fields_3d.pressure_sfield_3d.fdata.farray[own_planes],
-            acceleration_varray_3d=flow_fields_3d.acceleration_vfield_3d.fdata.farray[:, own_planes],
+        example_flows.cut_flow_fields(
+            flow_fields_3d,
+            subdomain_3d=own_subdomain,
         ),
         mpi_communicator=MPI.COMM_WORLD,
         shells=shells,

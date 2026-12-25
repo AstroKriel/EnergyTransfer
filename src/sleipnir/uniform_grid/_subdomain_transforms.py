@@ -19,8 +19,8 @@ from sleipnir import shell_types
 from sleipnir.uniform_grid import (
     _compute_sources,
     _mode_grid,
-    _slab_communicators,
-    _slab_transposes,
+    _subdomain_communicators,
+    _subdomain_transposes,
     _thread_team,
 )
 
@@ -32,7 +32,7 @@ from sleipnir.uniform_grid import (
 @dataclass(frozen=True)
 class _ModeRuns:
     """
-    Runs of neighbouring modes that share a shell, over some of the planes of a spectral slab.
+    Runs of neighbouring modes that share a shell, over some of the planes of a spectral array.
 
     The shell can only change a few times along the last axis, so summing over runs first leaves few values to bin.
     This matters for threads: `numpy.add.reduceat` releases the interpreter lock, and `numpy.bincount` does not.
@@ -40,7 +40,7 @@ class _ModeRuns:
     Fields
     ---
     - `modes`:
-        The planes, along the first axis of the slab.
+        The planes, along the first axis of that array.
 
     - `run_starts`:
         Where each run starts in the flattened planes.
@@ -55,20 +55,20 @@ class _ModeRuns:
 
 
 @dataclass(frozen=True)
-class SlabTransforms:
+class SubdomainTransforms:
     """
-    Fourier transforms of real arrays on a cubic grid that is split into slabs, and the split of their modes
+    Fourier transforms of real arrays on a cubic grid that is split into subdomains, and the split of their modes
     into shells.
 
-    A real slab is split along the first axis, and has shape `(num_planes, num_cells, num_cells)`. A spectral slab
-    is split along the second axis instead, and has shape `(num_cells, num_rows, num_cells // 2 + 1)`. The
-    normalisation is that of `_spectral_grid.SpectralGrid`.
+    Each rank holds some planes of a real array, with shape `(num_planes, num_cells, num_cells)`. A spectral array is
+    split along the second axis instead, and has shape `(num_cells, num_rows, num_cells // 2 + 1)`. The normalisation
+    is that of `_spectral_grid.SpectralGrid`.
     """
 
     num_cells: int
     domain_length: float
     shells: shell_types.Shells
-    slab_communicator: _slab_communicators.SlabCommunicator
+    subdomain_communicator: _subdomain_communicators.SubdomainCommunicator
     thread_team: _thread_team.ThreadTeam
 
     @property
@@ -78,12 +78,12 @@ class SlabTransforms:
         return self.num_cells // 2 + 1
 
     @cached_property
-    def _slab_transposes(
+    def _subdomain_transposes(
         self,
-    ) -> _slab_transposes.SlabTransposes:
-        return _slab_transposes.SlabTransposes(
+    ) -> _subdomain_transposes.SubdomainTransposes:
+        return _subdomain_transposes.SubdomainTransposes(
             num_cells=self.num_cells,
-            slab_communicator=self.slab_communicator,
+            subdomain_communicator=self.subdomain_communicator,
             thread_team=self.thread_team,
         )
 
@@ -91,13 +91,13 @@ class SlabTransforms:
     def _own_slice(
         self,
     ) -> slice:
-        return self._slab_transposes.own_slice
+        return self._subdomain_transposes.own_slice
 
     @property
     def _num_planes(
         self,
     ) -> int:
-        return self._slab_transposes.num_planes
+        return self._subdomain_transposes.num_planes
 
     @cached_property
     def _full_mode_numbers(
@@ -122,7 +122,7 @@ class SlabTransforms:
         self,
     ) -> NDArray[numpy.int32]:
         """
-        The shell of each mode in the spectral slab, shifted by one so that `0` is below the first shell.
+        The shell of each mode that this rank holds, shifted by one so that `0` is below the first shell.
 
         Threads fill it, so it is never first read inside a thread; that would leave the team waiting for itself.
         """
@@ -189,7 +189,7 @@ class SlabTransforms:
         self,
         sarray_3d: NDArray[Any],
     ) -> NDArray[Any]:
-        """Transform one real slab into a spectral slab."""
+        """Transform the part of a real array that this rank holds into its part of the spectral one."""
         num_threads = self.thread_team.num_threads
         spectral_sarray = numpy.asarray(
             scipy.fft.rfft(
@@ -210,7 +210,7 @@ class SlabTransforms:
         )
         return numpy.asarray(
             scipy.fft.fft(
-                self._slab_transposes.move_split_to_rows(spectral_sarray),
+                self._subdomain_transposes.move_split_to_rows(spectral_sarray),
                 axis=0,
                 norm="forward",
                 overwrite_x=True,
@@ -296,7 +296,7 @@ class SlabTransforms:
         shell_index: int,
     ) -> NDArray[Any]:
         """
-        Compute the quantity in one shell, and transform it to a real slab.
+        Compute the quantity in one shell, and transform it to a real array on this subdomain.
 
         A shell holds no modes above its upper edge, so the transforms skip the rows and columns beyond it.
         """
@@ -326,7 +326,7 @@ class SlabTransforms:
             )
             spectral_sarray = numpy.asarray(
                 scipy.fft.ifft(
-                    self._slab_transposes.move_split_to_planes(
+                    self._subdomain_transposes.move_split_to_planes(
                         spectral_sarray,
                         max_mode_number=max_mode_number,
                     ),
@@ -372,9 +372,9 @@ class SlabTransforms:
         spectral_g_sarray: NDArray[Any],
     ) -> NDArray[Any]:
         """
-        Compute the part of the volume average of `f^K g`, for every shell `K`, that the modes of this slab hold.
+        Compute the part of the volume average of `f^K g`, for every shell `K`, that the modes of this rank hold.
 
-        Summing over the slabs gives the average, by the theorem of Parseval.
+        Summing over the ranks gives the average, by the theorem of Parseval.
         """
         binned_products = self.thread_team.run(
             partial(

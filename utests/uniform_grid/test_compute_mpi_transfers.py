@@ -14,12 +14,13 @@ import unittest
 
 from pathlib import Path
 
-## third-party
-import numpy
-
 ## local
 from sleipnir import shell_types
-from sleipnir.uniform_grid import compute_mpi_transfers, flow_slab_types
+from sleipnir.uniform_grid import compute_mpi_transfers, compute_transfers
+from utests.uniform_grid import example_flows
+
+## personal (local)
+from jormi.ww_fields.uniform_grid.fields_3d import domain_models
 
 ##
 ## === CONSTANTS
@@ -103,39 +104,41 @@ class TestMpiTransfers_AgainstReference(unittest.TestCase):
                 )
 
 
-class TestMpiTransfers_Slabs(unittest.TestCase):
+class TestMpiTransfers_Subdomains(unittest.TestCase):
 
     def test_planes_of_every_process_cover_the_grid(
         self,
     ):
         plane_indices: list[int] = []
         for rank_index in range(5):
-            own_planes = compute_mpi_transfers.get_own_planes(
-                13,
+            own_subdomain = compute_mpi_transfers.create_own_subdomain(
+                example_flows.create_domain(resolution=(13, 13, 13)),
                 mpi_communicator=LoneCommunicator(
                     num_ranks=5,
                     rank_index=rank_index,
                 ),
             )
-            plane_indices.extend(range(13)[own_planes])
+            self.assertEqual(own_subdomain.resolution[1:], (13, 13))
+            plane_indices.extend(range(13)[own_subdomain.cell_range[0]])
         self.assertEqual(plane_indices, list(range(13)))
 
-    def test_rejects_slabs_that_do_not_fit(
+    def test_rejects_subdomains_that_do_not_fit(
         self,
     ):
-        for name, num_ranks, num_planes, grad_order in (
-            ("wrong number of planes", 2, 5, 2),
-            ("fewer planes than the derivatives reach", 6, 2, 6),
+        for name, num_ranks, planes, grad_order in (
+            ("wrong number of planes", 2, slice(0, 5), 2),
+            ("planes of another process", 2, slice(6, 12), 2),
+            ("fewer planes than the derivatives reach", 6, slice(0, 2), 6),
         ):
-            sarray_shape = (num_planes, 12, 12)
+            flow_fields_3d = example_flows.create_random_flow_fields(
+                domain_models.Subdomain_3D(
+                    full_domain=example_flows.create_domain(),
+                    cell_range=(planes, slice(0, 12), slice(0, 12)),
+                ),
+            )
             with self.subTest(name=name), self.assertRaises(ValueError):
                 compute_mpi_transfers.compute_shell_transfers(
-                    flow_slab_types.FlowSlab_3D(
-                        num_cells=12,
-                        domain_length=1.0,
-                        density_sarray_3d=numpy.ones(sarray_shape),
-                        velocity_varray_3d=numpy.ones((3, *sarray_shape)),
-                    ),
+                    flow_fields_3d,
                     mpi_communicator=LoneCommunicator(
                         num_ranks=num_ranks,
                         rank_index=0,
@@ -144,16 +147,22 @@ class TestMpiTransfers_Slabs(unittest.TestCase):
                     grad_order=grad_order,
                 )
 
-    def test_rejects_arrays_of_the_wrong_shape(
+    def test_other_versions_reject_part_of_the_grid(
         self,
     ):
-        with self.assertRaises(ValueError):
-            flow_slab_types.FlowSlab_3D(
-                num_cells=12,
-                domain_length=1.0,
-                density_sarray_3d=numpy.ones((6, 12, 12)),
-                velocity_varray_3d=numpy.ones((3, 12, 12, 12)),
-            )
+        flow_fields_3d = example_flows.create_random_flow_fields(
+            domain_models.Subdomain_3D(
+                full_domain=example_flows.create_domain(),
+                cell_range=(slice(0, 6), slice(0, 12), slice(0, 12)),
+            ),
+        )
+        for backend in ("numpy-serial", "scipy-threads"):
+            with self.subTest(backend=backend), self.assertRaisesRegex(ValueError, "whole grid"):
+                compute_transfers.compute_shell_transfers(
+                    flow_fields_3d,
+                    shells=shell_types.create_linear_shells(12),
+                    backend=backend,
+                )
 
 
 ##
