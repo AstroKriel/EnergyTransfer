@@ -14,90 +14,10 @@ import numpy
 from sleipnir import shell_types
 from sleipnir.transfer_types import TransferTerm
 from sleipnir.uniform_grid import compute_transfers, flow_field_types
+from utests.uniform_grid import example_flows
 
 ## personal (local)
-from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
-from jormi.ww_types import bounds_types
-
-##
-## === HELPER FUNCTIONS
-##
-
-
-def create_domain(
-    *,
-    resolution: tuple[int, int, int] = (12, 12, 12),
-    domain_lengths: tuple[float, float, float] = (1.0, 1.0, 1.0),
-    periodicity: tuple[bool, bool, bool] = (True, True, True),
-) -> domain_models.UniformGridDomain_3D:
-    bounds_0, bounds_1, bounds_2 = (
-        bounds_types.StrictlyIncreasingBounds(
-            lower=0.0,
-            upper=_domain_length,
-        ) for _domain_length in domain_lengths
-    )
-    return domain_models.UniformGridDomain_3D(
-        periodicity=periodicity,
-        resolution=resolution,
-        domain_bounds=(bounds_0, bounds_1, bounds_2),
-    )
-
-
-def create_sfield(
-    *,
-    sarray_3d: numpy.ndarray,
-    domain: domain_models.UniformGridDomain_3D,
-) -> field_models.ScalarField_3D:
-    return field_models.ScalarField_3D.from_3d_sarray(
-        sarray_3d=sarray_3d,
-        uniform_grid_domain_3d=domain,
-        field_name="q",
-        latex_label="q",
-    )
-
-
-def create_vfield(
-    *,
-    varray_3d: numpy.ndarray,
-    domain: domain_models.UniformGridDomain_3D,
-) -> field_models.VectorField_3D:
-    return field_models.VectorField_3D.from_3d_varray(
-        varray_3d=varray_3d,
-        uniform_grid_domain_3d=domain,
-        field_name="q",
-        latex_label="q",
-    )
-
-
-def create_random_flow_fields(
-    domain: domain_models.UniformGridDomain_3D,
-) -> flow_field_types.FlowFields_3D:
-    """Create fields of white noise, which the exact identities must survive too."""
-    random_generator = numpy.random.default_rng(1)
-    vector_shape = (3, *domain.resolution)
-    return flow_field_types.FlowFields_3D(
-        density_sfield_3d=create_sfield(
-            sarray_3d=random_generator.uniform(0.5, 2.0, size=domain.resolution),
-            domain=domain,
-        ),
-        velocity_vfield_3d=create_vfield(
-            varray_3d=random_generator.normal(size=vector_shape),
-            domain=domain,
-        ),
-        magnetic_vfield_3d=create_vfield(
-            varray_3d=random_generator.normal(size=vector_shape),
-            domain=domain,
-        ),
-        pressure_sfield_3d=create_sfield(
-            sarray_3d=random_generator.uniform(0.5, 2.0, size=domain.resolution),
-            domain=domain,
-        ),
-        acceleration_vfield_3d=create_vfield(
-            varray_3d=random_generator.normal(size=vector_shape),
-            domain=domain,
-        ),
-    )
-
+from jormi.ww_fields.uniform_grid.fields_3d import field_models
 
 ##
 ## === TEST SUITE
@@ -111,8 +31,8 @@ class TestShellTransfers_Identities(unittest.TestCase):
     ):
         """What one budget gains from a shell of the other, the other loses, to rounding error at any order."""
         for num_cells in (12, 13):
-            flow_fields_3d = create_random_flow_fields(
-                create_domain(resolution=(num_cells, num_cells, num_cells)),
+            flow_fields_3d = example_flows.create_random_flow_fields(
+                example_flows.create_domain(resolution=(num_cells, num_cells, num_cells)),
             )
             for grad_order in (2, 4, 6):
                 transfers = compute_transfers.compute_shell_transfers(
@@ -146,7 +66,7 @@ class TestShellTransfers_Identities(unittest.TestCase):
     def test_splitting_shells_does_not_change_their_sum(
         self,
     ):
-        flow_fields_3d = create_random_flow_fields(create_domain())
+        flow_fields_3d = example_flows.create_random_flow_fields(example_flows.create_domain())
         coarse_transfers = compute_transfers.compute_shell_transfers(
             flow_fields_3d,
             shells=shell_types.Shells(shell_edges=numpy.array([0.0, 3.0, 6.0])),
@@ -174,7 +94,7 @@ class TestShellTransfers_ExactSolutions(unittest.TestCase):
     ):
         self.num_cells = 16
         self.domain_length = 2.0
-        self.domain = create_domain(
+        self.domain = example_flows.create_domain(
             resolution=(self.num_cells, self.num_cells, self.num_cells),
             domain_lengths=(self.domain_length, self.domain_length, self.domain_length),
         )
@@ -194,7 +114,7 @@ class TestShellTransfers_ExactSolutions(unittest.TestCase):
     ) -> field_models.VectorField_3D:
         varray_3d = numpy.zeros((3, *self.domain.resolution))
         varray_3d[comp_index] = self.wave_sarray_3d
-        return create_vfield(
+        return example_flows.create_vfield(
             varray_3d=varray_3d,
             domain=self.domain,
         )
@@ -220,7 +140,7 @@ class TestShellTransfers_ExactSolutions(unittest.TestCase):
                 wave_vfield_3d = self._create_wave_vfield(comp_index)
                 transfers = compute_transfers.compute_shell_transfers(
                     flow_field_types.FlowFields_3D(
-                        density_sfield_3d=create_sfield(
+                        density_sfield_3d=example_flows.create_sfield(
                             sarray_3d=numpy.full(self.domain.resolution, self.density),
                             domain=self.domain,
                         ),
@@ -257,11 +177,11 @@ class TestShellTransfers_ExactSolutions(unittest.TestCase):
         varray_3d[1] = self.wave_sarray_3d
         transfers = compute_transfers.compute_shell_transfers(
             flow_field_types.FlowFields_3D(
-                density_sfield_3d=create_sfield(
+                density_sfield_3d=example_flows.create_sfield(
                     sarray_3d=numpy.full(self.domain.resolution, self.density),
                     domain=self.domain,
                 ),
-                velocity_vfield_3d=create_vfield(
+                velocity_vfield_3d=example_flows.create_vfield(
                     varray_3d=varray_3d,
                     domain=self.domain,
                 ),
@@ -280,7 +200,7 @@ class TestComputeShellTransfers_Terms(unittest.TestCase):
     def test_hydrodynamic_flow_gives_only_kinetic_terms(
         self,
     ):
-        flow_fields_3d = create_random_flow_fields(create_domain())
+        flow_fields_3d = example_flows.create_random_flow_fields(example_flows.create_domain())
         transfers = compute_transfers.compute_shell_transfers(
             flow_field_types.FlowFields_3D(
                 density_sfield_3d=flow_fields_3d.density_sfield_3d,
@@ -296,7 +216,7 @@ class TestComputeShellTransfers_Terms(unittest.TestCase):
     def test_rejects_terms_without_their_field(
         self,
     ):
-        flow_fields_3d = create_random_flow_fields(create_domain())
+        flow_fields_3d = example_flows.create_random_flow_fields(example_flows.create_domain())
         hydro_flow_fields_3d = flow_field_types.FlowFields_3D(
             density_sfield_3d=flow_fields_3d.density_sfield_3d,
             velocity_vfield_3d=flow_fields_3d.velocity_vfield_3d,
@@ -321,24 +241,24 @@ class TestFlowFields_Validation(unittest.TestCase):
         self,
     ):
         for name, domain in (
-            ("unequal resolution", create_domain(resolution=(12, 12, 8))),
-            ("unequal lengths", create_domain(domain_lengths=(1.0, 1.0, 2.0))),
-            ("not periodic", create_domain(periodicity=(True, True, False))),
+            ("unequal resolution", example_flows.create_domain(resolution=(12, 12, 8))),
+            ("unequal lengths", example_flows.create_domain(domain_lengths=(1.0, 1.0, 2.0))),
+            ("not periodic", example_flows.create_domain(periodicity=(True, True, False))),
         ):
             with self.subTest(name=name), self.assertRaises(ValueError):
-                create_random_flow_fields(domain)
+                example_flows.create_random_flow_fields(domain)
 
     def test_rejects_density_that_is_not_positive(
         self,
     ):
-        domain = create_domain()
-        velocity_vfield_3d = create_vfield(
+        domain = example_flows.create_domain()
+        velocity_vfield_3d = example_flows.create_vfield(
             varray_3d=numpy.zeros((3, *domain.resolution)),
             domain=domain,
         )
         with self.assertRaises(ValueError):
             flow_field_types.FlowFields_3D(
-                density_sfield_3d=create_sfield(
+                density_sfield_3d=example_flows.create_sfield(
                     sarray_3d=numpy.zeros(domain.resolution),
                     domain=domain,
                 ),
@@ -348,15 +268,15 @@ class TestFlowFields_Validation(unittest.TestCase):
     def test_rejects_fields_on_different_domains(
         self,
     ):
-        domain = create_domain()
-        other_domain = create_domain(resolution=(8, 8, 8))
+        domain = example_flows.create_domain()
+        other_domain = example_flows.create_domain(resolution=(8, 8, 8))
         with self.assertRaises(ValueError):
             flow_field_types.FlowFields_3D(
-                density_sfield_3d=create_sfield(
+                density_sfield_3d=example_flows.create_sfield(
                     sarray_3d=numpy.ones(domain.resolution),
                     domain=domain,
                 ),
-                velocity_vfield_3d=create_vfield(
+                velocity_vfield_3d=example_flows.create_vfield(
                     varray_3d=numpy.zeros((3, *other_domain.resolution)),
                     domain=other_domain,
                 ),

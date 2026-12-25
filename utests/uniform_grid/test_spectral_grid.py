@@ -133,11 +133,11 @@ class TestSpectralGrid_Derivatives(unittest.TestCase):
         )
         spectral_varray = spectral_grid.transform_to_spectral(varray_3d)
         laplacian_varray_3d = spectral_grid.transform_to_real(
-            spectral_grid.compute_spectral_laplacian(spectral_varray),
+            spectral_grid.mode_grid.compute_spectral_laplacian(spectral_varray),
         )
         numpy.testing.assert_allclose(laplacian_varray_3d, -(k_0**2 + k_1**2) * varray_3d, atol=1e-11)
         grad_of_divergence_varray_3d = spectral_grid.transform_to_real(
-            spectral_grid.compute_spectral_grad_of_divergence(spectral_varray),
+            spectral_grid.mode_grid.compute_spectral_grad_of_divergence(spectral_varray),
         )
         numpy.testing.assert_allclose(
             grad_of_divergence_varray_3d,
