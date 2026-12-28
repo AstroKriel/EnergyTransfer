@@ -17,6 +17,7 @@ from numpy.typing import NDArray
 ## personal (remote)
 from heimdall import bounds_types
 from huginn import manage_log
+from saga import manage_figure, style_figure
 
 ## local
 from sleipnir import shell_types
@@ -25,7 +26,6 @@ from sleipnir.uniform_grid import compute_transfers, flow_field_types
 
 ## personal (local)
 from jormi.ww_fields.uniform_grid.fields_3d import domain_models, field_models
-from jormi.ww_plots import manage_figure, style_figure
 
 ##
 ## === DATA TYPES
