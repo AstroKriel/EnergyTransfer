@@ -27,6 +27,7 @@ jormi = { path = "../jormi", editable = true }
 ## not on PyPI, so installed from git; pinned to the commits that jormi uses
 heimdall = { git = "https://github.com/AstroKriel/TypeValidator.git", rev = "68c0ead12ef13a93c3d694cc50b9f5a1d51d98b1" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "56da50fcf4eb080bac26e5a5e4143a3d4a4b6ee0" }
+saga = { git = "https://github.com/AstroKriel/FigureManager.git", rev = "05cb2364319b5acde5e5a995b217a985f77221f5" }
 
 ##
 ## === BUILD SYSTEM
@@ -51,6 +52,7 @@ dev = [
     "huginn",
     "matplotlib>=3.11",
     "pytest>=9.0.2",
+    "saga",
 ]
 mpi-tests = [
     "mpi4py>=4.1",
