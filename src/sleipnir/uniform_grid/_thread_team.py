@@ -13,7 +13,7 @@ from types import TracebackType
 from typing import TypeVar
 
 ## personal (local)
-from jormi.ww_validation import validate_types
+from heimdall import validate_types
 
 ##
 ## === TYPE ALIASES

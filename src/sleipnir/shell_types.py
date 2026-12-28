@@ -13,7 +13,7 @@ import numpy
 from numpy.typing import NDArray
 
 ## personal (local)
-from jormi.ww_validation import validate_arrays, validate_types
+from heimdall import validate_arrays, validate_types
 
 ##
 ## === DATA TYPES
