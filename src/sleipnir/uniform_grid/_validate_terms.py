@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from sleipnir import transfer_types
 
 ## personal (local)
-from jormi.ww_validation import validate_types
+from heimdall import validate_types
 
 ##
 ## === VALIDATION

@@ -17,7 +17,7 @@ from numpy.typing import NDArray
 from sleipnir import shell_types
 
 ## personal (local)
-from jormi.ww_validation import validate_arrays
+from heimdall import validate_arrays
 
 ##
 ## === DATA TYPES
