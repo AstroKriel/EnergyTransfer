@@ -21,10 +21,9 @@ mpi = [
     "mpi4py>=4.1",
 ]
 
-## editable while sleipnir is young; pin to a git commit once it settles
+## not on PyPI, so installed from git; heimdall, huginn, and saga are pinned to the commits that jormi uses
 [tool.uv.sources]
-jormi = { path = "../jormi", editable = true }
-## not on PyPI, so installed from git; pinned to the commits that jormi uses
+jormi = { git = "https://github.com/AstroKriel/PythonHelpers.git", rev = "e3d770a93371cead425b0ae8aa9bfc8c5115c1ba" }
 heimdall = { git = "https://github.com/AstroKriel/TypeValidator.git", rev = "68c0ead12ef13a93c3d694cc50b9f5a1d51d98b1" }
 huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "56da50fcf4eb080bac26e5a5e4143a3d4a4b6ee0" }
 saga = { git = "https://github.com/AstroKriel/FigureManager.git", rev = "05cb2364319b5acde5e5a995b217a985f77221f5" }
