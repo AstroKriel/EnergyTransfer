@@ -21,7 +21,7 @@ mpi = [
     "mpi4py>=4.1",
 ]
 
-## not on PyPI, so installed from git; heimdall, huginn, and saga are pinned to the commits that jormi uses
+## heimdall, huginn, and saga are pinned to the commits that jormi uses
 [tool.uv.sources]
 jormi = { git = "https://github.com/AstroKriel/PythonHelpers.git", rev = "e3d770a93371cead425b0ae8aa9bfc8c5115c1ba" }
 heimdall = { git = "https://github.com/AstroKriel/TypeValidator.git", rev = "68c0ead12ef13a93c3d694cc50b9f5a1d51d98b1" }
