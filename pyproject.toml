@@ -23,10 +23,10 @@ mpi = [
 
 ## not on PyPI, so installed from git; heimdall, huginn, and saga are pinned to the commits that jormi uses
 [tool.uv.sources]
-jormi = { git = "https://github.com/AstroKriel/PythonHelpers.git", rev = "e3d770a93371cead425b0ae8aa9bfc8c5115c1ba" }
-heimdall = { git = "https://github.com/AstroKriel/TypeValidator.git", rev = "68c0ead12ef13a93c3d694cc50b9f5a1d51d98b1" }
-huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "56da50fcf4eb080bac26e5a5e4143a3d4a4b6ee0" }
-saga = { git = "https://github.com/AstroKriel/FigureManager.git", rev = "05cb2364319b5acde5e5a995b217a985f77221f5" }
+jormi = { git = "https://github.com/AstroKriel/PythonHelpers.git", rev = "76ee82a1e09573af1b6929546ee0ed2a88c768a3" }
+heimdall = { git = "https://github.com/AstroKriel/TypeValidator.git", rev = "0529890c8a3e9e11bc2d26561adabb5c88d61e9d" }
+huginn = { git = "https://github.com/AstroKriel/TerminalInterface.git", rev = "4e86a4d7f95cfe19f1f9a22f551d37b4a241d7f2" }
+saga = { git = "https://github.com/AstroKriel/FigureManager.git", rev = "7df55f3f90ce62130ac1bce296d79ccf14789ddd" }
 
 ##
 ## === BUILD SYSTEM
