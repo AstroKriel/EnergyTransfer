@@ -4,10 +4,11 @@
 
 ## Getting set up
 
-`sleipnir` is developed as a submodule of [sindri](https://github.com/AstroKriel/PythonRoutines), and expects `jormi` to sit next to it in `submodules/`:
+`sleipnir` is developed as a submodule of [sindri](https://github.com/AstroKriel/PythonRoutines), but also installs on its own. `uv` fetches `jormi` and the other tools from GitHub, at the commits pinned in `pyproject.toml`:
 
 ```bash
-cd Asgard/sindri/submodules/sleipnir
+git clone https://github.com/AstroKriel/EnergyTransfer.git
+cd EnergyTransfer
 uv sync
 ```
 

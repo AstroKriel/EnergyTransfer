@@ -402,7 +402,7 @@ wheels = [
 [[package]]
 name = "jormi"
 version = "0.1.0"
-source = { editable = "../jormi" }
+source = { git = "https://github.com/AstroKriel/PythonHelpers.git?rev=e3d770a93371cead425b0ae8aa9bfc8c5115c1ba#e3d770a93371cead425b0ae8aa9bfc8c5115c1ba" }
 dependencies = [
     { name = "h5py" },
     { name = "heimdall", extra = ["arrays"] },
@@ -418,30 +418,6 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "tqdm" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "h5py", specifier = ">=3.13.0" },
-    { name = "heimdall", extras = ["arrays"], git = "https://github.com/AstroKriel/TypeValidator.git?rev=68c0ead12ef13a93c3d694cc50b9f5a1d51d98b1" },
-    { name = "hlidskjalf", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=67cbae4786c047f3cfb5e3b8d7974c9ec9da7afa" },
-    { name = "hlidskjalf", extras = ["interactive"], marker = "extra == 'interactive'", git = "https://github.com/AstroKriel/SceneRenderer.git?rev=67cbae4786c047f3cfb5e3b8d7974c9ec9da7afa" },
-    { name = "huginn", git = "https://github.com/AstroKriel/TerminalInterface.git?rev=56da50fcf4eb080bac26e5a5e4143a3d4a4b6ee0" },
-    { name = "matplotlib", specifier = ">=3.11" },
-    { name = "memory-profiler", specifier = ">=0.61.0" },
-    { name = "numpy", specifier = ">=2.2.4" },
-    { name = "pebble", specifier = ">=5.1.1" },
-    { name = "psutil", specifier = ">=7.0.0" },
-    { name = "saga", git = "https://github.com/AstroKriel/FigureManager.git?rev=05cb2364319b5acde5e5a995b217a985f77221f5" },
-    { name = "scipy", specifier = ">=1.15.2" },
-    { name = "tqdm", specifier = ">=4.67.1" },
-]
-provides-extras = ["interactive"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "basedpyright", specifier = ">=1.0" },
-    { name = "pytest", specifier = ">=9.0.2" },
 ]
 
 [[package]]
@@ -1387,7 +1363,7 @@ mpi-tests = [
 [package.metadata]
 requires-dist = [
     { name = "heimdall", extras = ["arrays"], git = "https://github.com/AstroKriel/TypeValidator.git?rev=68c0ead12ef13a93c3d694cc50b9f5a1d51d98b1" },
-    { name = "jormi", editable = "../jormi" },
+    { name = "jormi", git = "https://github.com/AstroKriel/PythonHelpers.git?rev=e3d770a93371cead425b0ae8aa9bfc8c5115c1ba" },
     { name = "mpi4py", marker = "extra == 'mpi'", specifier = ">=4.1" },
     { name = "numpy", specifier = ">=2.3.2" },
     { name = "scipy", specifier = ">=1.15.2" },
