@@ -40,10 +40,7 @@ def ensure_mpi_rates_match(
         mpi_communicator=MPI.COMM_WORLD,
     )
     transfers = compute_mpi_transfers.compute_shell_transfers(
-        example_flows.cut_flow_fields(
-            flow_fields_3d,
-            subdomain_3d=own_subdomain,
-        ),
+        example_flows.cut_flow_fields(flow_fields_3d, subdomain_3d=own_subdomain),
         mpi_communicator=MPI.COMM_WORLD,
         shells=shells,
         grad_order=grad_order,

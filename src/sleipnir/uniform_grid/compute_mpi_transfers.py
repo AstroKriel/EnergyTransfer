@@ -34,10 +34,7 @@ def _ensure_domain_fits_rank(
     mpi_communicator: Any,
     grad_order: int,
 ) -> None:
-    own_subdomain = create_own_subdomain(
-        flow_fields_3d.full_domain,
-        mpi_communicator=mpi_communicator,
-    )
+    own_subdomain = create_own_subdomain(flow_fields_3d.full_domain, mpi_communicator=mpi_communicator)
     if flow_fields_3d.domain != own_subdomain:
         raise ValueError(
             "`<flow_fields_3d>` must be on the subdomain that `create_own_subdomain` gives this process,"
@@ -123,17 +120,11 @@ def compute_shell_transfers(
         subdomain_communicator=subdomain_communicator,
         num_threads=num_threads,
         shells=shells,
-        terms=_validate_terms.as_available_terms(
-            terms,
-            available_terms=flow_fields_3d.get_available_terms(),
-        ),
+        terms=_validate_terms.as_available_terms(terms, available_terms=flow_fields_3d.get_available_terms()),
         grad_order=grad_order,
         dtype=dtype,
     )
-    return transfer_types.create_transfers_by_term(
-        rates_by_term,
-        shells=shells,
-    )
+    return transfer_types.create_transfers_by_term(rates_by_term, shells=shells)
 
 
 ## } MODULE

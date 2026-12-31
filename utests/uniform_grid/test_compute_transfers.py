@@ -208,10 +208,7 @@ class TestComputeShellTransfers_Terms(unittest.TestCase):
             ),
             shells=shell_types.create_linear_shells(12),
         )
-        self.assertEqual(
-            set(transfers),
-            {TransferTerm.KINETIC_TO_KINETIC, TransferTerm.VISCOUS_DISSIPATION},
-        )
+        self.assertEqual(set(transfers), {TransferTerm.KINETIC_TO_KINETIC, TransferTerm.VISCOUS_DISSIPATION})
 
     def test_rejects_terms_without_their_field(
         self,

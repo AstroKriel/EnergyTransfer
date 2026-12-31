@@ -64,10 +64,7 @@ class TestSpectralGrid_Shells(unittest.TestCase):
                 summed_varray_3d = numpy.zeros_like(varray_3d)
                 for shell_index in range(spectral_grid.shells.num_shells):
                     summed_varray_3d += spectral_grid.transform_to_real(
-                        spectral_grid.extract_shell(
-                            spectral_varray,
-                            shell_index=shell_index,
-                        ),
+                        spectral_grid.extract_shell(spectral_varray, shell_index=shell_index),
                     )
                 numpy.testing.assert_allclose(summed_varray_3d, varray_3d, atol=1e-13)
 
@@ -97,10 +94,7 @@ class TestSpectralGrid_Shells(unittest.TestCase):
                 expected_averages: list[float] = []
                 for shell_index in range(spectral_grid.shells.num_shells):
                     filtered_f_varray_3d = spectral_grid.transform_to_real(
-                        spectral_grid.extract_shell(
-                            spectral_f_varray,
-                            shell_index=shell_index,
-                        ),
+                        spectral_grid.extract_shell(spectral_f_varray, shell_index=shell_index),
                     )
                     product_sarray_3d = numpy.sum(filtered_f_varray_3d * g_varray_3d, axis=0)
                     expected_averages.append(float(numpy.mean(product_sarray_3d)))

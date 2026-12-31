@@ -132,10 +132,7 @@ class SubdomainTransforms:
             dtype=numpy.int32,
         )
         self.thread_team.run(
-            partial(
-                self._fill_shell_indices,
-                out_shell_indices=shell_indices,
-            ),
+            partial(self._fill_shell_indices, out_shell_indices=shell_indices),
             items=self.thread_team.split_range(self.num_cells),
         )
         return shell_indices
@@ -164,10 +161,7 @@ class SubdomainTransforms:
     ) -> list[_ModeRuns]:
         """As for `_shell_indices`, never first read this inside a thread."""
         return self.thread_team.run(
-            partial(
-                self._find_mode_runs,
-                shell_indices=self._shell_indices,
-            ),
+            partial(self._find_mode_runs, shell_indices=self._shell_indices),
             items=self.thread_team.split_range(self.num_cells),
         )
 
@@ -399,10 +393,7 @@ class SubdomainTransforms:
         mode_products = numpy.real(numpy.conj(spectral_f_sarray[modes]) * spectral_g_sarray[modes])
         return numpy.bincount(
             mode_runs.run_shell_indices,
-            weights=numpy.add.reduceat(
-                (self._mode_weights * mode_products).ravel(),
-                mode_runs.run_starts,
-            ),
+            weights=numpy.add.reduceat((self._mode_weights * mode_products).ravel(), mode_runs.run_starts),
             minlength=self.shells.num_shells + 2,
         )
 

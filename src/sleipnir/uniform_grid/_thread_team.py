@@ -88,10 +88,8 @@ class ThreadTeam:
         """Split `range(num_items)` into a few slices per thread, so that uneven slices still balance."""
         num_slices = max(1, min(num_items, 4 * self.num_threads))
         return [
-            slice(
-                _index * num_items // num_slices,
-                (_index + 1) * num_items // num_slices,
-            ) for _index in range(num_slices)
+            slice(_index * num_items // num_slices, (_index + 1) * num_items // num_slices)
+            for _index in range(num_slices)
         ]
 
 

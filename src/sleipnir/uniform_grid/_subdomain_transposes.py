@@ -136,10 +136,7 @@ class SubdomainTransposes:
             ],
             receive_sizes=receive_sizes,
         )
-        padded_sarray = numpy.zeros(
-            (self.num_planes, self.num_cells, num_modes),
-            dtype=spectral_sarray.dtype,
-        )
+        padded_sarray = numpy.zeros((self.num_planes, self.num_cells, num_modes), dtype=spectral_sarray.dtype)
         blocks = [
             receive_array[receive_offsets[_rank_index]:receive_offsets[_rank_index + 1]].reshape(
                 self.num_planes,

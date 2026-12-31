@@ -58,12 +58,7 @@ class TestShellTransfers_Sums(unittest.TestCase):
         with self.assertRaises(ValueError):
             self._create_shell_transfers(numpy.zeros((2, 3)))
         with self.assertRaises(ValueError):
-            self._create_shell_transfers(
-                numpy.full(
-                    (3, 3),
-                    numpy.nan,
-                ),
-            )
+            self._create_shell_transfers(numpy.full((3, 3), numpy.nan))
 
 
 ##

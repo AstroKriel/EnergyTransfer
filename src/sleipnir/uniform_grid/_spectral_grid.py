@@ -112,10 +112,7 @@ class SpectralGrid:
         By the theorem of Parseval this equals `sum_k Re(conj(f_hat_i) g_hat_i)` over the modes of the shell, so
         `f` is never filtered to one shell at a time.
         """
-        mode_products = numpy.sum(
-            numpy.real(numpy.conj(spectral_f_varray) * spectral_g_varray),
-            axis=0,
-        )
+        mode_products = numpy.sum(numpy.real(numpy.conj(spectral_f_varray) * spectral_g_varray), axis=0)
         num_shells = self.shells.num_shells
         ## shift by one, so that index 0 collects the modes below the first shell
         binned_products = numpy.bincount(

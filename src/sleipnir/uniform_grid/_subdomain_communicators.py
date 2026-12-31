@@ -24,10 +24,7 @@ def get_subdomain_slice(
     rank_index: int,
 ) -> slice:
     """Return which cells along an axis a rank holds when they are shared as evenly as possible."""
-    return slice(
-        rank_index * num_cells // num_ranks,
-        (rank_index + 1) * num_cells // num_ranks,
-    )
+    return slice(rank_index * num_cells // num_ranks, (rank_index + 1) * num_cells // num_ranks)
 
 
 ##
@@ -151,10 +148,7 @@ class MpiProcesses:
         receive_sizes: list[int],
     ) -> NDArray[Any]:
         receive_array = numpy.empty(sum(receive_sizes), dtype=send_array.dtype)
-        self._mpi_communicator.Alltoallv(
-            [send_array, send_sizes],
-            [receive_array, receive_sizes],
-        )
+        self._mpi_communicator.Alltoallv([send_array, send_sizes], [receive_array, receive_sizes])
         return receive_array
 
     def sum_over_ranks(
