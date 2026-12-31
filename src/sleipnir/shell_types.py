@@ -131,9 +131,7 @@ def create_linear_shells(
         num_cells=num_cells,
         min_num_cells=2,
     )
-    return Shells(
-        shell_edges=0.5 + numpy.arange(num_cells // 2 + 1),
-    )
+    return Shells(shell_edges=0.5 + numpy.arange(num_cells // 2 + 1))
 
 
 ## } MODULE

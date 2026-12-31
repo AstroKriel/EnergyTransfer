@@ -77,12 +77,7 @@ def _create_spectral_farray(
     else:
         assert flow_fields_3d.acceleration_vfield_3d is not None
         a_varray_3d = field_models.extract_3d_varray(flow_fields_3d.acceleration_vfield_3d)
-        sarrays_3d = iter(
-            a_varray_3d.astype(
-                dtype,
-                copy=False,
-            ),
-        )
+        sarrays_3d = iter(a_varray_3d.astype(dtype, copy=False))
     return numpy.stack([subdomain_transforms.transform_to_spectral(_sarray_3d) for _sarray_3d in sarrays_3d])
 
 
@@ -222,9 +217,9 @@ def compute_rates(
                     )
                     spectral_sink_varray = spectral_farrays[_compute_sources.get_sink_name(term)]
                     for spectral_sink_sarray, source_sarray_3d in zip(
-                            spectral_sink_varray,
-                            source_varray_3d,
-                            strict=True,
+                        spectral_sink_varray,
+                        source_varray_3d,
+                        strict=True,
                     ):
                         rates_by_term[term][source_index
                                             ] += subdomain_transforms.compute_shell_sums_of_product(

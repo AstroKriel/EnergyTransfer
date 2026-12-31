@@ -52,10 +52,10 @@ class TestScipyThreads_AgainstReference(unittest.TestCase):
         self.assertEqual(set(transfers), set(TransferTerm))
         for term in TransferTerm:
             with self.subTest(
-                    num_cells=num_cells,
-                    grad_order=grad_order,
-                    num_threads=num_threads,
-                    term=term.name,
+                num_cells=num_cells,
+                grad_order=grad_order,
+                num_threads=num_threads,
+                term=term.name,
             ):
                 expected_rates = expected_transfers[term].rates
                 numpy.testing.assert_allclose(

@@ -79,12 +79,7 @@ class ThreadTeam:
         if self.num_threads == 1:
             return [task_fn(_item) for _item in items]
         else:
-            return list(
-                self._executor.map(
-                    task_fn,
-                    items,
-                ),
-            )
+            return list(self._executor.map(task_fn, items))
 
     def split_range(
         self,

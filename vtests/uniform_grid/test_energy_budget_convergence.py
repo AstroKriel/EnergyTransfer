@@ -270,9 +270,7 @@ class TestEnergyBudgetConvergence:
             num_panel_rows=1,
             num_panel_cols=2,
             panel_col_gap_pt=65.0,
-            figure_layout=style_figure.FigureLayout(
-                figure_width=style_figure.FigureWidth(max_width_cm=20.0),
-            ),
+            figure_layout=style_figure.FigureLayout(figure_width=style_figure.FigureWidth(max_width_cm=20.0)),
         )
         errors_by_grad_order: dict[int, list[float]] = {
             _grad_order: []
