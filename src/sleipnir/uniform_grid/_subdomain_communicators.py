@@ -9,6 +9,7 @@ from typing import Any, Protocol
 
 ## third-party
 import numpy
+
 from numpy.typing import NDArray
 
 ##

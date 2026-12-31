@@ -94,7 +94,10 @@ class TestMpiTransfers_AgainstReference(unittest.TestCase):
                     capture_output=True,
                     text=True,
                     cwd=_REPO_ROOT,
-                    env={**os.environ, "PYTHONPATH": f"{_REPO_ROOT}{os.pathsep}{_REPO_ROOT / 'src'}"},
+                    env={
+                        **os.environ,
+                        "PYTHONPATH": f"{_REPO_ROOT}{os.pathsep}{_REPO_ROOT / 'src'}",
+                    },
                     timeout=_TIMEOUT_SECONDS,
                 )
                 self.assertEqual(

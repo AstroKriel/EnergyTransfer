@@ -13,7 +13,11 @@ import numpy
 
 ## local
 from sleipnir import shell_types, transfer_types
-from sleipnir.uniform_grid import _subdomain_communicators, _validate_terms, flow_field_types
+from sleipnir.uniform_grid import (
+    _subdomain_communicators,
+    _validate_terms,
+    flow_field_types,
+)
 from sleipnir.uniform_grid._backends import scipy_subdomains
 
 ## personal (local)

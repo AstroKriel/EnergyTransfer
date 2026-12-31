@@ -18,7 +18,11 @@ from sleipnir.uniform_grid import (
     _validate_terms,
     flow_field_types,
 )
-from sleipnir.uniform_grid._backends import backend_types, numpy_serial, scipy_subdomains
+from sleipnir.uniform_grid._backends import (
+    backend_types,
+    numpy_serial,
+    scipy_subdomains,
+)
 
 ##
 ## === VALIDATION

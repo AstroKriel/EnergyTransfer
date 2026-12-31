@@ -51,9 +51,9 @@ class TestShellTransfers_Identities(unittest.TestCase):
                     ),
                 ):
                     with self.subTest(
-                            num_cells=num_cells,
-                            grad_order=grad_order,
-                            term=to_kinetic.name,
+                        num_cells=num_cells,
+                        grad_order=grad_order,
+                        term=to_kinetic.name,
                     ):
                         rates = transfers[to_kinetic].rates
                         self.assertGreater(numpy.max(numpy.abs(rates)), 0.0)
