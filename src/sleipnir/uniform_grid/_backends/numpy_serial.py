@@ -13,7 +13,11 @@ from numpy.typing import NDArray
 
 ## local
 from sleipnir import shell_types, transfer_types
-from sleipnir.uniform_grid import _compute_sources, _spectral_grid, flow_field_types
+from sleipnir.uniform_grid import (
+    _compute_sources,
+    _spectral_grid,
+    flow_field_types,
+)
 
 ## personal (local)
 from jormi.ww_fields.uniform_grid.fields_3d import field_models

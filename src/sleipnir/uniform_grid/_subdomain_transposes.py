@@ -14,7 +14,11 @@ import numpy
 from numpy.typing import NDArray
 
 ## local
-from sleipnir.uniform_grid import _mode_grid, _subdomain_communicators, _thread_team
+from sleipnir.uniform_grid import (
+    _mode_grid,
+    _subdomain_communicators,
+    _thread_team,
+)
 
 ##
 ## === DATA TYPES
