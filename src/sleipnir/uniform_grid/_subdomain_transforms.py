@@ -12,6 +12,7 @@ from typing import Any
 ## third-party
 import numpy
 import scipy.fft
+
 from numpy.typing import NDArray
 
 ## local
