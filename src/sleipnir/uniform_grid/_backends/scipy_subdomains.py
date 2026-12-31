@@ -45,8 +45,10 @@ def _create_real_farrays(
 ) -> dict[str, NDArray[Any]]:
     """Collect the real fields that the terms multiply with; scalars are held as one-component vectors."""
     real_farrays = {
-        "sqrt_rho": numpy.sqrt(field_models.extract_3d_sarray(flow_fields_3d.density_sfield_3d), dtype=dtype)[None],
-        "v": field_models.extract_3d_varray(flow_fields_3d.velocity_vfield_3d).astype(dtype, copy=False),
+        "sqrt_rho":
+        numpy.sqrt(field_models.extract_3d_sarray(flow_fields_3d.density_sfield_3d), dtype=dtype)[None],
+        "v":
+        field_models.extract_3d_varray(flow_fields_3d.velocity_vfield_3d).astype(dtype, copy=False),
     }
     if flow_fields_3d.magnetic_vfield_3d is not None:
         b_varray_3d = field_models.extract_3d_varray(flow_fields_3d.magnetic_vfield_3d)
@@ -74,7 +76,12 @@ def _create_spectral_farray(
     else:
         assert flow_fields_3d.acceleration_vfield_3d is not None
         a_varray_3d = field_models.extract_3d_varray(flow_fields_3d.acceleration_vfield_3d)
-        sarrays_3d = iter(a_varray_3d.astype(dtype, copy=False))
+        sarrays_3d = iter(
+            a_varray_3d.astype(
+                dtype,
+                copy=False,
+            ),
+        )
     return numpy.stack([subdomain_transforms.transform_to_spectral(_sarray_3d) for _sarray_3d in sarrays_3d])
 
 
@@ -164,18 +171,23 @@ def compute_rates(
             flow_fields_3d=flow_fields_3d,
             dtype=dtype,
         )
-        real_subdomains = {_name: create_ghosted_subdomain(_farray_3d) for _name, _farray_3d in real_farrays.items()}
+        real_subdomains = {
+            _name: create_ghosted_subdomain(_farray_3d)
+            for _name, _farray_3d in real_farrays.items()
+        }
         grouped_terms = _compute_sources.group_terms_by_source_quantity(terms)
         source_names = [_compute_sources.get_spectral_name(_quantity) for _quantity in grouped_terms]
         sink_names = [_compute_sources.get_sink_name(_term) for _term in terms]
         spectral_farrays = {
-            _name: _create_spectral_farray(
+            _name:
+            _create_spectral_farray(
                 _name,
                 flow_fields_3d=flow_fields_3d,
                 real_farrays=real_farrays,
                 subdomain_transforms=subdomain_transforms,
                 dtype=dtype,
-            ) for _name in dict.fromkeys(source_names + sink_names)
+            )
+            for _name in dict.fromkeys(source_names + sink_names)
         }
         tiles = _tiled_arrays.create_tiles(
             num_planes=num_planes,
@@ -213,10 +225,12 @@ def compute_rates(
                             source_varray_3d,
                             strict=True,
                     ):
-                        rates_by_term[term][source_index] += subdomain_transforms.compute_shell_sums_of_product(
-                            spectral_f_sarray=spectral_sink_sarray,
-                            spectral_g_sarray=subdomain_transforms.transform_to_spectral(source_sarray_3d),
-                        )
+                        rates_by_term[term][source_index
+                                            ] += subdomain_transforms.compute_shell_sums_of_product(
+                                                spectral_f_sarray=spectral_sink_sarray,
+                                                spectral_g_sarray=subdomain_transforms.
+                                                transform_to_spectral(source_sarray_3d),
+                                            )
     return {_term: subdomain_communicator.sum_over_ranks(_rates) for _term, _rates in rates_by_term.items()}
 
 

@@ -301,7 +301,13 @@ class SubdomainTransforms:
         A shell holds no modes above its upper edge, so the transforms skip the rows and columns beyond it.
         """
         upper_edge = float(self.shells.shell_edges[shell_index + 1])
-        max_mode_number = int(numpy.clip(upper_edge, 0, self.num_cells // 2))
+        max_mode_number = int(
+            numpy.clip(
+                upper_edge,
+                0,
+                self.num_cells // 2,
+            ),
+        )
         num_threads = self.thread_team.num_threads
         filtered_farray = self._filter_low_modes(
             source_quantity,

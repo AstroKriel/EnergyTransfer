@@ -61,10 +61,12 @@ def _create_spectral_farrays(
 ) -> dict[str, NDArray[Any]]:
     """Transform every field that is filtered; scalars are held as one-component vectors."""
     spectral_farrays = {
-        "w": spectral_grid.transform_to_spectral(
+        "w":
+        spectral_grid.transform_to_spectral(
             unfiltered_arrays.sqrt_rho_sarray_3d * unfiltered_arrays.v_varray_3d,
         ),
-        "v": spectral_grid.transform_to_spectral(unfiltered_arrays.v_varray_3d),
+        "v":
+        spectral_grid.transform_to_spectral(unfiltered_arrays.v_varray_3d),
     }
     if unfiltered_arrays.b_varray_3d is not None:
         spectral_farrays["b"] = spectral_grid.transform_to_spectral(unfiltered_arrays.b_varray_3d)
