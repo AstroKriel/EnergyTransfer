@@ -114,12 +114,7 @@ def compute_spectral_derivative(
     axis_shape[grad_axis] = num_cells
     spectral_sarray = numpy.fft.fft(sarray_3d, axis=grad_axis)
     spectral_sarray *= 2.0j * numpy.pi * mode_numbers.reshape(axis_shape)
-    return numpy.real(
-        numpy.fft.ifft(
-            spectral_sarray,
-            axis=grad_axis,
-        ),
-    )
+    return numpy.real(numpy.fft.ifft(spectral_sarray, axis=grad_axis))
 
 
 def compute_spectral_gradient_tensor(
@@ -129,10 +124,7 @@ def compute_spectral_gradient_tensor(
     return numpy.stack(
         [
             numpy.stack(
-                [compute_spectral_derivative(
-                    _sarray_3d,
-                    grad_axis=_grad_axis,
-                ) for _sarray_3d in varray_3d],
+                [compute_spectral_derivative(_sarray_3d, grad_axis=_grad_axis) for _sarray_3d in varray_3d],
             ) for _grad_axis in range(3)
         ],
     )
@@ -156,22 +148,8 @@ def compute_direct_shell_rates(
             (k_magnitudes > shells.shell_edges[shell_index])
             & (k_magnitudes <= shells.shell_edges[shell_index + 1])
         )
-        filtered_f_varray_3d = numpy.real(
-            numpy.fft.ifftn(
-                spectral_f_varray * is_in_shell,
-                axes=(1, 2, 3),
-            ),
-        )
-        shell_rates.append(
-            float(
-                numpy.mean(
-                    numpy.sum(
-                        filtered_f_varray_3d * df_dt_varray_3d,
-                        axis=0,
-                    ),
-                ),
-            ),
-        )
+        filtered_f_varray_3d = numpy.real(numpy.fft.ifftn(spectral_f_varray * is_in_shell, axes=(1, 2, 3)))
+        shell_rates.append(float(numpy.mean(numpy.sum(filtered_f_varray_3d * df_dt_varray_3d, axis=0))))
     return numpy.array(shell_rates)
 
 
@@ -215,13 +193,7 @@ def compute_exact_budgets(
     dw_dt_varray_3d = (
         sqrt_rho_sarray_3d * dv_dt_varray_3d + 0.5 * v_varray_3d * drho_dt_sarray_3d / sqrt_rho_sarray_3d
     )
-    electromotive_tensor = compute_spectral_gradient_tensor(
-        numpy.cross(
-            v_varray_3d,
-            b_varray_3d,
-            axis=0,
-        ),
-    )
+    electromotive_tensor = compute_spectral_gradient_tensor(numpy.cross(v_varray_3d, b_varray_3d, axis=0))
     db_dt_varray_3d = numpy.stack(
         [
             electromotive_tensor[1, 2] - electromotive_tensor[2, 1],

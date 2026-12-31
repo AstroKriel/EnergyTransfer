@@ -97,10 +97,7 @@ def compute_shell_transfers(
             grad_order=grad_order,
             dtype=numpy.float64,
         )
-    return transfer_types.create_transfers_by_term(
-        rates_by_term,
-        shells=shells,
-    )
+    return transfer_types.create_transfers_by_term(rates_by_term, shells=shells)
 
 
 ## } MODULE
