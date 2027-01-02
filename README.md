@@ -1,6 +1,6 @@
 # EnergyTransfer (`sleipnir`; Odin's horse, who rides between the worlds)
 
-`sleipnir` measures how energy is transferred between scales in compressible MHD turbulence. It takes [jormi](https://github.com/AstroKriel/PythonHelpers) fields on a periodic, cubic 3D uniform grid as input, and computes the shell-to-shell transfers of [Grete et al. (2017)](https://arxiv.org/abs/1706.06339): the rate at which energy moves from each shell of wavenumbers `Q` (the source) into each shell `K` (the sink), split by the term of the MHD equations that moves it.
+`sleipnir` measures how energy is transferred between scales in compressible MHD turbulence. It takes [jormi](https://github.com/AstroKriel/PythonToolkit) fields on a periodic, cubic 3D uniform grid as input, and computes the shell-to-shell transfers of [Grete et al. (2017)](https://arxiv.org/abs/1706.06339): the rate at which energy moves from each shell of wavenumbers `Q` (the source) into each shell `K` (the sink), split by the term of the MHD equations that moves it.
 
 ## Getting set up
 

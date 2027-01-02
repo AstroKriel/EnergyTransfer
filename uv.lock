@@ -430,7 +430,7 @@ wheels = [
 [[package]]
 name = "jormi"
 version = "0.1.0"
-source = { git = "https://github.com/AstroKriel/PythonHelpers.git?rev=76ee82a1e09573af1b6929546ee0ed2a88c768a3#76ee82a1e09573af1b6929546ee0ed2a88c768a3" }
+source = { git = "https://github.com/AstroKriel/PythonToolkit.git?rev=76ee82a1e09573af1b6929546ee0ed2a88c768a3#76ee82a1e09573af1b6929546ee0ed2a88c768a3" }
 dependencies = [
     { name = "h5py" },
     { name = "heimdall", extra = ["arrays"] },
@@ -1435,7 +1435,7 @@ mpi-tests = [
 [package.metadata]
 requires-dist = [
     { name = "heimdall", extras = ["arrays"], git = "https://github.com/AstroKriel/TypeValidator.git?rev=0529890c8a3e9e11bc2d26561adabb5c88d61e9d" },
-    { name = "jormi", git = "https://github.com/AstroKriel/PythonHelpers.git?rev=76ee82a1e09573af1b6929546ee0ed2a88c768a3" },
+    { name = "jormi", git = "https://github.com/AstroKriel/PythonToolkit.git?rev=76ee82a1e09573af1b6929546ee0ed2a88c768a3" },
     { name = "mpi4py", marker = "extra == 'mpi'", specifier = ">=4.1" },
     { name = "numpy", specifier = ">=2.3.2" },
     { name = "scipy", specifier = ">=1.15.2" },
